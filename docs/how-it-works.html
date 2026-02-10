@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guitar Worship Assistant - How It Works</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 40px 20px;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            background: linear-gradient(90deg, #f39c12, #e74c3c, #9b59b6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            color: #94a3b8;
+        }
+
+        /* Pipeline Section */
+        .pipeline {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 60px;
+            padding: 20px;
+        }
+
+        .step {
+            flex: 1;
+            min-width: 140px;
+            max-width: 180px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 16px;
+            padding: 20px 15px;
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .step:hover {
+            transform: translateY(-5px);
+            border-color: #f39c12;
+            background: rgba(255,255,255,0.15);
+        }
+
+        .step-icon {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .step-title {
+            font-size: 0.9rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #f39c12;
+        }
+
+        .step-desc {
+            font-size: 0.75rem;
+            color: #94a3b8;
+        }
+
+        .arrow {
+            font-size: 1.5rem;
+            color: #f39c12;
+            flex-shrink: 0;
+        }
+
+        /* Results Grid */
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .result-card {
+            background: rgba(255,255,255,0.08);
+            border-radius: 20px;
+            padding: 25px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .result-card h3 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            color: #f39c12;
+            font-size: 1.2rem;
+        }
+
+        /* Tone Analysis */
+        .tone-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .tone-item {
+            background: rgba(0,0,0,0.2);
+            padding: 15px;
+            border-radius: 12px;
+        }
+
+        .tone-label {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            margin-bottom: 5px;
+        }
+
+        .tone-value {
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+
+        .tone-value.edge { color: #3498db; }
+        .tone-value.bright { color: #f1c40f; }
+        .tone-value.markers { color: #e74c3c; }
+
+        /* Progress Bar */
+        .progress-bar {
+            background: rgba(0,0,0,0.3);
+            border-radius: 10px;
+            height: 20px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 1s ease;
+        }
+
+        .progress-fill.reverb { background: linear-gradient(90deg, #3498db, #2ecc71); width: 50%; }
+        .progress-fill.confidence { background: linear-gradient(90deg, #e74c3c, #f39c12); width: 94%; }
+
+        /* Chord Progression */
+        .chord-timeline {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .chord-chip {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+
+        .chord-chip.minor {
+            background: linear-gradient(135deg, #11998e, #38ef7d);
+        }
+
+        /* TAB Preview */
+        .tab-preview {
+            background: #0a0a0a;
+            border-radius: 12px;
+            padding: 20px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            overflow-x: auto;
+            white-space: pre;
+            line-height: 1.4;
+            color: #00ff00;
+        }
+
+        /* Preset Card */
+        .preset-section {
+            background: linear-gradient(135deg, rgba(231,76,60,0.2), rgba(155,89,182,0.2));
+            border-radius: 16px;
+            padding: 20px;
+        }
+
+        .preset-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .preset-name {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #e74c3c;
+        }
+
+        .preset-style {
+            background: #e74c3c;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+
+        .preset-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .preset-item {
+            text-align: center;
+        }
+
+        .preset-item-label {
+            font-size: 0.7rem;
+            color: #94a3b8;
+            margin-bottom: 5px;
+        }
+
+        .preset-item-value {
+            font-size: 1rem;
+            font-weight: bold;
+        }
+
+        /* Effect Chain */
+        .effect-chain {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        .effect-box {
+            background: rgba(0,0,0,0.3);
+            padding: 10px 15px;
+            border-radius: 10px;
+            text-align: center;
+            min-width: 80px;
+        }
+
+        .effect-box.active {
+            background: rgba(46, 204, 113, 0.3);
+            border: 1px solid #2ecc71;
+        }
+
+        .effect-box.inactive {
+            opacity: 0.5;
+        }
+
+        .effect-icon {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+
+        .effect-name {
+            font-size: 0.7rem;
+            color: #94a3b8;
+        }
+
+        /* CLI Section */
+        .cli-section {
+            background: #0d1117;
+            border-radius: 16px;
+            padding: 25px;
+            margin-top: 40px;
+        }
+
+        .cli-section h3 {
+            color: #58a6ff;
+            margin-bottom: 20px;
+        }
+
+        .cli-command {
+            background: #161b22;
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            font-family: 'Courier New', monospace;
+            border-left: 3px solid #238636;
+        }
+
+        .cli-prompt {
+            color: #7ee787;
+        }
+
+        .cli-cmd {
+            color: #79c0ff;
+        }
+
+        /* Stats */
+        .stats-row {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin: 40px 0;
+            padding: 30px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 20px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            background: linear-gradient(90deg, #f39c12, #e74c3c);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #94a3b8;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 40px;
+            color: #64748b;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            .pipeline {
+                flex-direction: column;
+            }
+            .arrow {
+                transform: rotate(90deg);
+            }
+            .step {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🎸 Guitar Worship Assistant</h1>
+            <p>YouTube에서 한국 CCM 기타 TAB과 POD Go 프리셋을 자동 생성합니다</p>
+        </div>
+
+        <!-- Pipeline -->
+        <div class="pipeline">
+            <div class="step">
+                <div class="step-icon">🎬</div>
+                <div class="step-title">YouTube</div>
+                <div class="step-desc">영상 URL 입력</div>
+            </div>
+            <div class="arrow">→</div>
+            <div class="step">
+                <div class="step-icon">🎵</div>
+                <div class="step-title">Audio Extract</div>
+                <div class="step-desc">yt-dlp로 오디오 추출</div>
+            </div>
+            <div class="arrow">→</div>
+            <div class="step">
+                <div class="step-icon">🎸</div>
+                <div class="step-title">Source Separation</div>
+                <div class="step-desc">Demucs로 기타 분리</div>
+            </div>
+            <div class="arrow">→</div>
+            <div class="step">
+                <div class="step-icon">🎹</div>
+                <div class="step-title">MIDI 변환</div>
+                <div class="step-desc">GAPS 모델로 피치 추적</div>
+            </div>
+            <div class="arrow">→</div>
+            <div class="step">
+                <div class="step-icon">📝</div>
+                <div class="step-title">TAB 생성</div>
+                <div class="step-desc">운지법 최적화</div>
+            </div>
+            <div class="arrow">→</div>
+            <div class="step">
+                <div class="step-icon">🎛️</div>
+                <div class="step-title">톤 분석</div>
+                <div class="step-desc">스타일 추정</div>
+            </div>
+            <div class="arrow">→</div>
+            <div class="step">
+                <div class="step-icon">📦</div>
+                <div class="step-title">POD Go 프리셋</div>
+                <div class="step-desc">.hlx 파일 생성</div>
+            </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-row">
+            <div class="stat-item">
+                <div class="stat-value">1,371</div>
+                <div class="stat-label">노트 감지</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">148</div>
+                <div class="stat-label">코드 감지</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">94%</div>
+                <div class="stat-label">스타일 신뢰도</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">69s</div>
+                <div class="stat-label">처리 시간</div>
+            </div>
+        </div>
+
+        <!-- Test Results -->
+        <h2 style="text-align: center; margin-bottom: 30px; color: #f39c12;">📊 테스트 결과: 여호와의 집 (마커스 워십)</h2>
+
+        <div class="results-grid">
+            <!-- Tone Analysis -->
+            <div class="result-card">
+                <h3>🎛️ 톤 분석 결과</h3>
+                <div class="tone-grid">
+                    <div class="tone-item">
+                        <div class="tone-label">Gain Category</div>
+                        <div class="tone-value edge">EDGE</div>
+                    </div>
+                    <div class="tone-item">
+                        <div class="tone-label">EQ Category</div>
+                        <div class="tone-value bright">BRIGHT</div>
+                    </div>
+                    <div class="tone-item">
+                        <div class="tone-label">BPM</div>
+                        <div class="tone-value">215</div>
+                    </div>
+                    <div class="tone-item">
+                        <div class="tone-label">Harmonic Ratio</div>
+                        <div class="tone-value">0.66</div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 20px;">
+                    <div class="tone-label">Reverb Intensity (50%)</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill reverb"></div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 15px;">
+                    <div class="tone-label">Style Confidence (94%)</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill confidence"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Style Detection -->
+            <div class="result-card">
+                <h3>🎵 스타일 추정</h3>
+                <div style="text-align: center; padding: 20px;">
+                    <div style="font-size: 4rem; margin-bottom: 10px;">🇰🇷</div>
+                    <div class="tone-value markers" style="font-size: 2rem;">MARKERS</div>
+                    <div style="color: #94a3b8; margin-top: 10px;">마커스 워십 스타일</div>
+                    <div style="margin-top: 15px; font-size: 0.9rem; color: #64748b;">
+                        앰비언트, 공간감, 깔끔한 클린/에지
+                    </div>
+                </div>
+
+                <div class="effect-chain">
+                    <div class="effect-box active">
+                        <div class="effect-icon">🔊</div>
+                        <div class="effect-name">Reverb</div>
+                    </div>
+                    <div class="effect-box active">
+                        <div class="effect-icon">🔁</div>
+                        <div class="effect-name">Delay</div>
+                    </div>
+                    <div class="effect-box active">
+                        <div class="effect-icon">🌊</div>
+                        <div class="effect-name">Chorus</div>
+                    </div>
+                    <div class="effect-box inactive">
+                        <div class="effect-icon">📉</div>
+                        <div class="effect-name">Comp</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chord Detection -->
+            <div class="result-card">
+                <h3>🎹 코드 진행 (148개 감지)</h3>
+                <div class="chord-timeline">
+                    <div class="chord-chip">G</div>
+                    <div class="chord-chip minor">Em</div>
+                    <div class="chord-chip">C</div>
+                    <div class="chord-chip">D</div>
+                    <div class="chord-chip">G</div>
+                    <div class="chord-chip minor">Bm</div>
+                    <div class="chord-chip minor">Am</div>
+                    <div class="chord-chip">D</div>
+                    <div class="chord-chip">G</div>
+                    <div class="chord-chip">C</div>
+                    <div class="chord-chip minor">Em</div>
+                    <div class="chord-chip">D</div>
+                </div>
+                <div style="margin-top: 15px; color: #64748b; font-size: 0.85rem;">
+                    BTC (Bi-directional Transformer) 모델로 25개 코드 인식
+                </div>
+            </div>
+
+            <!-- TAB Preview -->
+            <div class="result-card">
+                <h3>📝 TAB 악보 미리보기</h3>
+                <div class="tab-preview">e|---0---3---0---3---0---2---0---3---|
+B|---0---0---1---0---0---3---1---0---|
+G|---0---0---0---0---0---2---2---0---|
+D|---2---0---2---0---2---0---2---0---|
+A|---2---2---3---2---0---x---0---2---|
+E|---0---3---x---3---x---x---x---3---|
+     G   G   C   G   Am  D   Am  G</div>
+                <div style="margin-top: 15px; color: #64748b; font-size: 0.85rem;">
+                    운지법 최적화 적용 (DP 알고리즘)
+                </div>
+            </div>
+        </div>
+
+        <!-- POD Go Preset -->
+        <div class="result-card" style="margin-bottom: 40px;">
+            <h3>🎸 POD Go 프리셋 생성</h3>
+            <div class="preset-section">
+                <div class="preset-header">
+                    <div class="preset-name">CCM_Markers_Edge</div>
+                    <div class="preset-style">MARKERS STYLE</div>
+                </div>
+
+                <div class="preset-grid">
+                    <div class="preset-item">
+                        <div class="preset-item-label">AMP</div>
+                        <div class="preset-item-value">Litigator</div>
+                    </div>
+                    <div class="preset-item">
+                        <div class="preset-item-label">DRIVE</div>
+                        <div class="preset-item-value">4.5</div>
+                    </div>
+                    <div class="preset-item">
+                        <div class="preset-item-label">CAB</div>
+                        <div class="preset-item-value">1x12 Cali IV</div>
+                    </div>
+                    <div class="preset-item">
+                        <div class="preset-item-label">BASS</div>
+                        <div class="preset-item-value">4.5</div>
+                    </div>
+                    <div class="preset-item">
+                        <div class="preset-item-label">MID</div>
+                        <div class="preset-item-value">5.0</div>
+                    </div>
+                    <div class="preset-item">
+                        <div class="preset-item-label">TREBLE</div>
+                        <div class="preset-item-value">6.0</div>
+                    </div>
+                    <div class="preset-item">
+                        <div class="preset-item-label">REVERB</div>
+                        <div class="preset-item-value">Hall 40%</div>
+                    </div>
+                    <div class="preset-item">
+                        <div class="preset-item-label">DELAY</div>
+                        <div class="preset-item-value">375ms</div>
+                    </div>
+                    <div class="preset-item">
+                        <div class="preset-item-label">CHORUS</div>
+                        <div class="preset-item-value">Trinity</div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 20px; text-align: center;">
+                    <span style="background: #238636; padding: 8px 20px; border-radius: 20px; font-size: 0.9rem;">
+                        📦 Markers_Edge.hlx 생성 완료
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- CLI Commands -->
+        <div class="cli-section">
+            <h3>💻 CLI 사용법</h3>
+            <div class="cli-command">
+                <span class="cli-prompt">$</span> <span class="cli-cmd">gwa analyze</span> "https://youtube.com/watch?v=..." -o ./output
+            </div>
+            <div class="cli-command">
+                <span class="cli-prompt">$</span> <span class="cli-cmd">gwa tone</span> guitar.wav --json
+            </div>
+            <div class="cli-command">
+                <span class="cli-prompt">$</span> <span class="cli-cmd">gwa preset</span> --style markers --hlx
+            </div>
+            <div class="cli-command">
+                <span class="cli-prompt">$</span> <span class="cli-cmd">gwa tab</span> song.mp3 --capo 2 --format gp5
+            </div>
+            <div class="cli-command">
+                <span class="cli-prompt">$</span> <span class="cli-cmd">gwa chords</span> song.wav -o chords.lab
+            </div>
+        </div>
+
+        <!-- Supported Styles -->
+        <h2 style="text-align: center; margin: 40px 0 30px; color: #f39c12;">🎵 지원하는 예배 스타일</h2>
+        <div class="results-grid">
+            <div class="result-card">
+                <h3>🌏 해외 사역단체</h3>
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                    <div style="display: flex; justify-content: space-between; padding: 10px; background: rgba(0,0,0,0.2); border-radius: 8px;">
+                        <span>Hillsong</span>
+                        <span style="color: #94a3b8;">앰비언트, 모듈레이션</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; padding: 10px; background: rgba(0,0,0,0.2); border-radius: 8px;">
+                        <span>Bethel</span>
+                        <span style="color: #94a3b8;">에지/크런치, 다이나믹</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; padding: 10px; background: rgba(0,0,0,0.2); border-radius: 8px;">
+                        <span>Traditional</span>
+                        <span style="color: #94a3b8;">클린, 따뜻한 톤</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; padding: 10px; background: rgba(0,0,0,0.2); border-radius: 8px;">
+                        <span>Modern</span>
+                        <span style="color: #94a3b8;">크런치/하이게인</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <h3>🇰🇷 한국 사역단체</h3>
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                    <div style="display: flex; justify-content: space-between; padding: 10px; background: rgba(231,76,60,0.2); border-radius: 8px; border: 1px solid rgba(231,76,60,0.3);">
+                        <span>마커스 워십</span>
+                        <span style="color: #e74c3c;">Edge + Chorus</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; padding: 10px; background: rgba(0,0,0,0.2); border-radius: 8px;">
+                        <span>어노인팅</span>
+                        <span style="color: #94a3b8;">Clean, 부드러운</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; padding: 10px; background: rgba(0,0,0,0.2); border-radius: 8px;">
+                        <span>위러브</span>
+                        <span style="color: #94a3b8;">Edge/Crunch, 강한 공간감</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; padding: 10px; background: rgba(0,0,0,0.2); border-radius: 8px;">
+                        <span>예수전도단</span>
+                        <span style="color: #94a3b8;">Clean, 전통적</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; padding: 10px; background: rgba(0,0,0,0.2); border-radius: 8px;">
+                        <span>팀룩</span>
+                        <span style="color: #94a3b8;">Crunch, 모던</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; padding: 10px; background: rgba(0,0,0,0.2); border-radius: 8px;">
+                        <span>아이워십</span>
+                        <span style="color: #94a3b8;">Edge + Chorus, 트렌디</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tech Stack -->
+        <h2 style="text-align: center; margin: 40px 0 30px; color: #f39c12;">🛠️ 기술 스택</h2>
+        <div class="stats-row" style="justify-content: center;">
+            <div class="stat-item">
+                <div style="font-size: 2rem;">🎵</div>
+                <div class="stat-label">Demucs</div>
+            </div>
+            <div class="stat-item">
+                <div style="font-size: 2rem;">🎹</div>
+                <div class="stat-label">GAPS Model</div>
+            </div>
+            <div class="stat-item">
+                <div style="font-size: 2rem;">🎸</div>
+                <div class="stat-label">BTC Chord</div>
+            </div>
+            <div class="stat-item">
+                <div style="font-size: 2rem;">📊</div>
+                <div class="stat-label">librosa</div>
+            </div>
+            <div class="stat-item">
+                <div style="font-size: 2rem;">🔥</div>
+                <div class="stat-label">PyTorch</div>
+            </div>
+            <div class="stat-item">
+                <div style="font-size: 2rem;">🍎</div>
+                <div class="stat-label">MPS (Apple Silicon)</div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>Guitar Worship Assistant v1.0.0</p>
+            <p style="margin-top: 10px;">한국 CCM 예배 기타리스트를 위한 도구</p>
+        </div>
+    </div>
+</body>
+</html>

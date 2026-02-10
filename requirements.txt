@@ -1,0 +1,40 @@
+# Guitar Worship Assistant - Dependencies
+# Python 3.10+ recommended
+
+# === Core Audio Processing ===
+torch>=2.0.0
+torchaudio>=2.0.0
+librosa>=0.10.0
+soundfile>=0.12.0
+numpy>=1.24.0
+
+# === YouTube Download ===
+yt-dlp>=2024.1.0
+
+# === Source Separation ===
+demucs>=4.0.0
+
+# === MIDI Transcription (GAPS Model) ===
+huggingface_hub>=0.20.0
+safetensors>=0.4.0
+pretty_midi>=0.2.10
+
+# === TAB Generation ===
+music21>=9.1.0
+midiutil>=1.2.1
+# pyguitarpro - install separately if needed
+
+# === Chord Detection ===
+# chord-extractor  # optional, can use librosa chroma instead
+
+# === UI (Optional) ===
+gradio>=4.0.0
+click>=8.1.0
+
+# === Development ===
+pytest>=7.0.0
+black>=23.0.0
+isort>=5.12.0
+
+# === Alternative: Install hf-midi-transcription directly ===
+# pip install git+https://github.com/xavriley/hf_midi_transcription.git
