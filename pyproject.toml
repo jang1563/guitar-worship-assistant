@@ -53,8 +53,10 @@ gwa = "src.cli:main"
 guitar-worship = "src.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/yourusername/guitar-worship-assistant"
-Documentation = "https://github.com/yourusername/guitar-worship-assistant#readme"
+Homepage = "https://github.com/jang1563/guitar-worship-assistant"
+Documentation = "https://jang1563.github.io/guitar-worship-assistant/"
+Repository = "https://github.com/jang1563/guitar-worship-assistant"
+Issues = "https://github.com/jang1563/guitar-worship-assistant/issues"
 
 [tool.setuptools.packages.find]
 where = ["."]
